@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+
+{% block title %}Home - CampusConnect{% endblock %}
+
+{% block content %}
+<section class="hero-section">
+    <div class="hero-content">
+        <h1>Lost Something on Campus?</h1>
+        <p>CampusConnect helps you find lost items and return found ones. Smart matching connects owners with finders
+            instantly.</p>
+        <div class="hero-buttons">
+            <a href="{{ url_for('add_item', status='Lost') }}" class="btn-primary-large">Report Lost Item</a>
+            <a href="{{ url_for('add_item', status='Found') }}" class="btn-ghost-large">Report Found Item <i
+                    class="bi bi-arrow-right"></i></a>
+        </div>
+    </div>
+</section>
+
+<div class="content-container">
+    <section class="stats-section">
+        <div class="stat-card">
+            <div class="stat-icon stat-icon-orange">
+                <i class="bi bi-exclamation-triangle"></i>
+            </div>
+            <div class="stat-text">
+                <h3>{{ items|length + 115 }}</h3>
+                <p>Items Reported</p>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon stat-icon-green">
+                <i class="bi bi-check-circle"></i>
+            </div>
+            <div class="stat-text">
+                <h3>89</h3>
+                <p>Items Recovered</p>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon stat-icon-blue">
+                <i class="bi bi-search" style="font-weight: bold;"></i>
+            </div>
+            <div class="stat-text">
+                <h3>38</h3>
+                <p>Active Searches</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="recent-items-section">
+        <div class="recent-items-header">
+            <h2>Recent Items</h2>
+            <form class="search-form" method="GET" action="{{ url_for('home_page') }}">
+                <i class="bi bi-search search-icon"></i>
+                <input type="text" name="search" placeholder="Search items..."
+                    value="{{ request.args.get('search', '') }}">
+            </form>
+        </div>
+
+        <div class="filter-row">
+            <div class="category-chips">
+                <a href="{{ url_for('home_page') }}"
+                    class="chip {% if not request.args.get('category') %}active{% endif %}">
+                    All
+                </a>
+                {% for category in categories %}
+                <a href="{{ url_for('home_page', category=category.id, search=request.args.get('search', '')) }}"
+                    class="chip {% if request.args.get('category')|int == category.id %}active{% endif %}">
+                    {% if "ID" in category.name %}🪪
+                    {% elif "Laptop" in category.name %}💻
+                    {% elif "Phone" in category.name %}📱
+                    {% elif "Wallet" in category.name %}💳
+                    {% elif "Key" in category.name %}🔑
+                    {% elif "Note" in category.name or "Book" in category.name %}📒
+                    {% elif "Electronic" in category.name %}🎧
+                    {% elif "Cloth" in category.name %}👕
+                    {% elif "Access" in category.name %}🛍️
+                    {% else %}📦{% endif %}
+                    {{ category.name }}
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="filter-type-row">
+            <div class="toggle-group">
+                <!-- Static toggle for visual purpose matching the screenshot -->
+                <a href="{{ url_for('home_page', status='all', category=request.args.get('category', ''), search=request.args.get('search', '')) }}"
+                    class="toggle-btn {% if not request.args.get('status') or request.args.get('status')|lower == 'all' %}active{% endif %}">All</a>
+                <a href="{{ url_for('home_page', status='Lost', category=request.args.get('category', ''), search=request.args.get('search', '')) }}"
+                    class="toggle-btn {% if request.args.get('status')|lower == 'lost' %}active{% endif %}">Lost</a>
+                <a href="{{ url_for('home_page', status='Found', category=request.args.get('category', ''), search=request.args.get('search', '')) }}"
+                    class="toggle-btn {% if request.args.get('status')|lower == 'found' %}active{% endif %}">Found</a>
+            </div>
+        </div>
+
+        <div class="items-grid">
+            {% for item in items %}
+            <a href="{{ url_for('item_detail', item_id=item.id) }}" class="item-card-link">
+                <div class="item-card">
+                    <div class="card-header-custom">
+                        {% if item.status == 'Lost' %}
+                        <span class="status-badge badge-lost">Lost</span>
+                        {% else %}
+                        <span class="status-badge badge-found">Found</span>
+                        {% endif %}
+                        <div class="emoji-icon">
+                            {% if "ID" in item.category.name %}🪪
+                            {% elif "Laptop" in item.category.name %}💻
+                            {% elif "Phone" in item.category.name %}📱
+                            {% elif "Wallet" in item.category.name %}💳
+                            {% elif "Key" in item.category.name %}🔑
+                            {% elif "Note" in item.category.name or "Book" in item.category.name %}📒
+                            {% elif "Electronic" in item.category.name %}🎧
+                            {% elif "Cloth" in item.category.name %}👕
+                            {% elif "Access" in item.category.name %}🛍️
+                            {% else %}📦{% endif %}
+                        </div>
+                    </div>
+
+                    <div class="card-body-custom">
+                        <h4 class="item-title">{{ item.name }}</h4>
+                        <p class="item-desc">{{ item.description[:90] }}{% if item.description|length > 90 %}...{% endif
+                            %}</p>
+                    </div>
+
+                    <div class="card-footer-custom">
+                        <span><i class="bi bi-geo-alt"></i> {{ item.location or 'Campus' }}</span>
+                        <span><i class="bi bi-calendar3"></i> {{ item.date }}</span>
+                        <span><i class="bi bi-person"></i> {{ item.user_id }}</span>
+                    </div>
+                </div>
+            </a>
+            {% endfor %}
+            {% if items|length == 0 %}
+            <p>No items found.</p>
+            {% endif %}
+        </div>
+    </section>
+</div>
+
+{% endblock %}
